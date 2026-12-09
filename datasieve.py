@@ -23,68 +23,227 @@ class CleanerApp:
         self._build_ui()
 
     def _build_ui(self):
-        outer = ttk.Frame(self.root, padding=18)
+        self.root.geometry("900x820")
+        self.root.minsize(760, 700)
+        self.root.configure(bg="#F2F5F9")
+
+        style = ttk.Style()
+        style.theme_use("clam")
+
+        style.configure("App.TFrame", background="#F2F5F9")
+        style.configure("Card.TLabelframe",
+                        background="#FFFFFF",
+                        bordercolor="#DCE3EC",
+                        relief="solid",
+                        borderwidth=1)
+        style.configure("Card.TLabelframe.Label",
+                        background="#FFFFFF",
+                        foreground="#20334D",
+                        font=("Helvetica", 12, "bold"))
+        style.configure("TLabel",
+                        background="#FFFFFF",
+                        foreground="#26364A",
+                        font=("Helvetica", 11))
+        style.configure("Hint.TLabel",
+                        background="#F2F5F9",
+                        foreground="#64748B",
+                        font=("Helvetica", 10))
+        style.configure("Primary.TButton",
+                        font=("Helvetica", 11, "bold"),
+                        foreground="#FFFFFF",
+                        background="#1769AA",
+                        padding=(16, 10),
+                        borderwidth=0)
+        style.map("Primary.TButton",
+                  background=[("active", "#12558C"),
+                              ("disabled", "#AAB8C7")])
+        style.configure("Export.TButton",
+                        font=("Helvetica", 11, "bold"),
+                        foreground="#FFFFFF",
+                        background="#16834A",
+                        padding=(16, 10),
+                        borderwidth=0)
+        style.map("Export.TButton",
+                  background=[("active", "#116B3C"),
+                              ("disabled", "#AAB8C7")])
+        style.configure("Secondary.TButton",
+                        font=("Helvetica", 10),
+                        foreground="#20334D",
+                        background="#E7EDF4",
+                        padding=(12, 9),
+                        borderwidth=0)
+        style.map("Secondary.TButton",
+                  background=[("active", "#D5E0EC")])
+        style.configure("TCheckbutton",
+                        background="#FFFFFF",
+                        foreground="#26364A",
+                        font=("Helvetica", 10))
+        style.configure("TRadiobutton",
+                        background="#FFFFFF",
+                        foreground="#26364A",
+                        font=("Helvetica", 10))
+        style.configure("TEntry",
+                        padding=7,
+                        fieldbackground="#FFFFFF")
+
+        outer = ttk.Frame(self.root, padding=22, style="App.TFrame")
         outer.pack(fill="both", expand=True)
 
-        ttk.Label(outer, text=APP_TITLE, font=("Helvetica", 20, "bold")).pack(anchor="w")
-        ttk.Label(
-            outer,
-            text="CSV, Excel (.xlsx/.xls) ve LibreOffice (.ods) dosyalarında aradığınız kelimeleri içeren satırları yeni bir dosyaya aktarın."
-        ).pack(anchor="w", pady=(4, 8))
-        ttk.Label(
-            outer,
-            text="GÜVENLİK: Orijinal kaynak dosyanız değiştirilmez veya silinmez. Eşleşen satırlar ayrı bir yeni dosyaya kaydedilir. Mevcut dosyaların üzerine yazılmaz.",
-            foreground="#176b37", wraplength=710, justify="left"
-        ).pack(anchor="w", pady=(0, 12))
+        header = tk.Frame(outer, bg="#172B46", padx=22, pady=18)
+        header.pack(fill="x", pady=(0, 16))
 
-        file_frame = ttk.LabelFrame(outer, text="1. Kaynak dosyayı seçin", padding=12)
-        file_frame.pack(fill="x", pady=(0, 12))
-        self.file_label = ttk.Label(file_frame, text="Henüz dosya seçilmedi", foreground="#666")
-        self.file_label.pack(side="left", fill="x", expand=True)
-        ttk.Button(file_frame, text="Dosya seç…", command=self.choose_file).pack(side="right")
+        tk.Label(header, text="DataSieve",
+                 bg="#172B46", fg="#FFFFFF",
+                 font=("Helvetica", 25, "bold")).pack(anchor="w")
 
-        words_frame = ttk.LabelFrame(outer, text="2. Aranacak kelimeler", padding=12)
-        words_frame.pack(fill="both", expand=True, pady=(0, 12))
-        ttk.Label(words_frame, text="Her satıra bir kelime veya ifade yazın; birden fazla kelimeyi virgülle de ayırabilirsiniz:").pack(anchor="w")
-        self.words_text = tk.Text(words_frame, height=5, wrap="word")
-        self.words_text.pack(fill="both", expand=True, pady=(6, 8))
+        tk.Label(header,
+                 text="Dosyalarınızı arayın. İhtiyacınız olan satırları ayıklayın.",
+                 bg="#172B46", fg="#D5E2F0",
+                 font=("Helvetica", 11)).pack(anchor="w", pady=(5, 0))
+
+        safety = tk.Frame(outer, bg="#E5F5EB",
+                          highlightbackground="#A8D8B8",
+                          highlightthickness=1, padx=14, pady=11)
+        safety.pack(fill="x", pady=(0, 16))
+
+        tk.Label(safety, text="✓  GÜVENLİ İŞLEM",
+                 bg="#E5F5EB", fg="#176B37",
+                 font=("Helvetica", 11, "bold")).pack(anchor="w")
+
+        tk.Label(safety,
+                 text="Orijinal kaynak dosyanız değiştirilmez veya silinmez. "
+                      "Eşleşen satırlar ayrı bir yeni dosyaya kaydedilir. "
+                      "Mevcut dosyaların üzerine yazılmaz.",
+                 bg="#E5F5EB", fg="#285B3B",
+                 font=("Helvetica", 10),
+                 wraplength=790, justify="left").pack(anchor="w", pady=(4, 0))
+
+        file_frame = ttk.LabelFrame(
+            outer, text="  1. Kaynak dosya  ", padding=15,
+            style="Card.TLabelframe")
+        file_frame.pack(fill="x", pady=(0, 14))
+
+        file_row = ttk.Frame(file_frame)
+        file_row.pack(fill="x")
+
+        self.file_label = ttk.Label(
+            file_row, text="Henüz dosya seçilmedi",
+            foreground="#64748B", wraplength=620)
+        self.file_label.pack(side="left", fill="x", expand=True, padx=(0, 12))
+
+        ttk.Button(file_row, text="Dosya seç  +",
+                   command=self.choose_file,
+                   style="Secondary.TButton").pack(side="right")
+
+        words_frame = ttk.LabelFrame(
+            outer, text="  2. Arama ve filtreleme  ", padding=15,
+            style="Card.TLabelframe")
+        words_frame.pack(fill="both", expand=True, pady=(0, 14))
+
+        ttk.Label(
+            words_frame,
+            text="Aranacak kelimeleri veya ifadeleri girin "
+                 "(her satıra bir tane ya da virgülle ayırarak):"
+        ).pack(anchor="w")
+
+        self.words_text = tk.Text(
+            words_frame, height=6, wrap="word",
+            font=("Menlo", 12),
+            bg="#FFFFFF", fg="#172B46",
+            insertbackground="#172B46",
+            relief="solid", bd=1,
+            highlightthickness=1,
+            highlightbackground="#D5DEE8",
+            highlightcolor="#1769AA",
+            padx=10, pady=10)
+        self.words_text.pack(fill="both", expand=True, pady=(9, 12))
 
         options = ttk.Frame(words_frame)
-        options.pack(fill="x", pady=(0, 4))
+        options.pack(fill="x", pady=(0, 7))
+
         self.case_sensitive = tk.BooleanVar(value=False)
-        ttk.Checkbutton(options, text="Büyük/küçük harfe duyarlı", variable=self.case_sensitive, command=self.invalidate_preview).pack(side="left")
+        ttk.Checkbutton(
+            options, text="Büyük/küçük harfe duyarlı",
+            variable=self.case_sensitive,
+            command=self.invalidate_preview).pack(side="left")
+
         self.search_all = tk.BooleanVar(value=True)
-        ttk.Checkbutton(options, text="Tüm sütunlarda ara", variable=self.search_all, command=self.toggle_columns).pack(side="left", padx=(16, 0))
+        ttk.Checkbutton(
+            options, text="Tüm sütunlarda ara",
+            variable=self.search_all,
+            command=self.toggle_columns).pack(side="left", padx=(22, 0))
 
         logic_frame = ttk.Frame(words_frame)
-        logic_frame.pack(fill="x", pady=(6, 0))
-        ttk.Label(logic_frame, text="Kelime eşleştirme:").pack(side="left")
+        logic_frame.pack(fill="x", pady=(5, 7))
+
+        ttk.Label(logic_frame, text="Kelime eşleştirme:",
+                  font=("Helvetica", 10, "bold")).pack(side="left")
+
         self.match_mode = tk.StringVar(value="OR")
-        ttk.Radiobutton(logic_frame, text="OR — kelimelerden en az biri", variable=self.match_mode, value="OR", command=self.invalidate_preview).pack(side="left", padx=(10, 0))
-        ttk.Radiobutton(logic_frame, text="AND — tüm kelimeler", variable=self.match_mode, value="AND", command=self.invalidate_preview).pack(side="left", padx=(10, 0))
+        ttk.Radiobutton(
+            logic_frame, text="OR — en az biri",
+            variable=self.match_mode, value="OR",
+            command=self.invalidate_preview).pack(side="left", padx=(14, 0))
+
+        ttk.Radiobutton(
+            logic_frame, text="AND — tümü",
+            variable=self.match_mode, value="AND",
+            command=self.invalidate_preview).pack(side="left", padx=(14, 0))
 
         self.columns_frame = ttk.Frame(words_frame)
-        self.columns_frame.pack(fill="x", pady=(8, 0))
-        ttk.Label(self.columns_frame, text="Aranacak sütun adları (virgülle ayırın):").pack(side="left")
+        self.columns_frame.pack(fill="x", pady=(7, 0))
+
+        ttk.Label(
+            self.columns_frame,
+            text="Aranacak sütun adları (virgülle ayırın):"
+        ).pack(side="left")
+
         self.columns_entry = ttk.Entry(self.columns_frame)
-        self.columns_entry.pack(side="left", fill="x", expand=True, padx=(8, 0))
+        self.columns_entry.pack(side="left", fill="x", expand=True,
+                                padx=(10, 0))
         self.columns_entry.configure(state="disabled")
 
-        actions = ttk.Frame(outer)
-        actions.pack(fill="x", pady=(0, 12))
-        ttk.Button(actions, text="Eşleşen satırları önizle / say", command=self.preview).pack(side="left")
-        self.export_button = ttk.Button(actions, text="Eşleşen satırları yeni dosyaya aktar…", command=self.export, state="disabled")
+        actions = ttk.Frame(outer, style="App.TFrame")
+        actions.pack(fill="x", pady=(0, 14))
+
+        ttk.Button(
+            actions, text="Önizle ve eşleşmeleri say",
+            command=self.preview,
+            style="Primary.TButton").pack(side="left")
+
+        self.export_button = ttk.Button(
+            actions, text="Eşleşenleri dışa aktar  →",
+            command=self.export, state="disabled",
+            style="Export.TButton")
         self.export_button.pack(side="right")
 
-        result_frame = ttk.LabelFrame(outer, text="3. Sonuç", padding=12)
+        result_frame = ttk.LabelFrame(
+            outer, text="  3. Sonuç  ", padding=15,
+            style="Card.TLabelframe")
         result_frame.pack(fill="x")
-        self.result_label = ttk.Label(result_frame, text="Dosya seçip aranacak kelimeleri girdikten sonra önizleme yapın.", wraplength=710)
+
+        self.result_label = ttk.Label(
+            result_frame,
+            text="Dosya seçin ve aranacak kelimeleri girin. "
+                 "Ardından önizleme yapabilirsiniz.",
+            wraplength=800, justify="left")
         self.result_label.pack(anchor="w")
+
         ttk.Label(
             outer,
-            text="Kaynak dosyanız değiştirilmez. Yeni dosyada yalnızca eşleşen satırlar bulunur. .xls ve .ods dosyaları .xlsx olarak dışa aktarılır.",
-            foreground="#555", wraplength=710
-        ).pack(anchor="w", pady=(12, 0))
+            text="Bilgi: .xls ve .ods dosyaları dışa aktarılırken .xlsx "
+                 "formatına dönüştürülür.",
+            style="Hint.TLabel",
+            wraplength=800).pack(anchor="w", pady=(12, 0))
+
+        signature = tk.Label(
+            outer,
+            text="by kaskej",
+            bg="#F2F5F9",
+            fg="#8492A6",
+            font=("Helvetica", 9, "italic")
+        )
+        signature.pack(anchor="e", pady=(8, 0))
 
     def invalidate_preview(self):
         self.matching_sheets = None

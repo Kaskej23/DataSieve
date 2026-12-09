@@ -1,49 +1,202 @@
-# CSV & Excel Row Extractor
+# DataSieve
 
-A desktop GUI that **keeps rows matching one or more keywords** and exports those rows to a new file. The original file is never changed.
+**A simple desktop application for searching and extracting matching rows from CSV, Excel and LibreOffice Calc files.**
 
-## Supported input
-- CSV (`.csv`)
-- Excel (`.xlsx`, `.xls`)
-- LibreOffice Calc (`.ods`)
+DataSieve helps you find specific information in large spreadsheets and export matching rows into a separate file. Your original file is never modified or deleted.
 
-CSV files export as CSV. Excel and ODS inputs export as `.xlsx`. For workbooks, each sheet is searched and the matching rows are written to the corresponding output sheet.
+**Developer: kaskej**
 
-## Search behavior
-- Enter one keyword or phrase per line, or separate terms with commas.
-- **OR:** keep a row if at least one keyword occurs in any searched cell.
-- **AND:** keep a row only if every keyword occurs somewhere in that row. The keywords may occur in different columns.
-- Matching is case-insensitive by default; enable the case-sensitive option if needed.
-- Search all columns or specify column names separated by commas.
+---
+
+# English
+
+## Features
+
+- Search CSV, Excel (`.xlsx`, `.xls`) and LibreOffice Calc (`.ods`) files.
+- Search for one or multiple keywords or phrases.
+- **OR search:** Keep rows containing at least one keyword.
+- **AND search:** Keep rows containing all keywords.
+- Case-insensitive search by default, with an optional case-sensitive setting.
+- Search all columns or specify selected columns.
 - Preview matching and non-matching row counts before exporting.
-- Output filenames default to `_matched`; the source file is not overwritten.
+- Export matching rows into a new file.
+- Original source files are never overwritten or modified.
 
-## Run on macOS from source
+## Supported file formats
+
+| Input format | Output format |
+|---|---|
+| CSV | CSV |
+| XLSX | XLSX |
+| XLS | XLSX |
+| ODS | XLSX |
+
+For Excel workbooks, each sheet is searched separately. Matching rows are exported to corresponding output sheets.
+
+## Installation and use on macOS
+
+### Requirements
+
+- Python 3.12
+- Tkinter
+- Dependencies listed in `requirements.txt`
+
+### Run the application
+
+Download or clone the repository, open Terminal in the project directory and run:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python csv_excel_cleaner.py
+chmod +x Run_DataSieve.command
+./Run_DataSieve.command
 ```
 
-If Tkinter is missing from a Homebrew Python 3.12 installation, install its matching package with `brew install python-tk@3.12`.
+The launcher creates the virtual environment if necessary, installs the required packages and starts DataSieve.
 
-## Build a standalone macOS app
+### How to use
 
-Build on the Mac using the same Python environment that has working Tkinter:
+1. Open DataSieve.
+2. Select a CSV, Excel or ODS file.
+3. Enter the keywords you want to find.
+4. Choose OR or AND matching.
+5. Select whether to search all columns or specific columns.
+6. Preview the matching rows.
+7. Export the matching rows to a new file.
+
+## Original-file protection
+
+**Your original source file is never changed, overwritten or deleted.**
+
+DataSieve creates a separate output file containing the matching rows. Existing files are not overwritten.
+
+## Build a standalone macOS application
+
+Install PyInstaller:
 
 ```bash
 python -m pip install pyinstaller
-pyinstaller --noconfirm --clean --windowed --name "CSV Excel Row Extractor" csv_excel_cleaner.py
 ```
 
-The app bundle is created at `dist/CSV Excel Row Extractor.app`. Copy it to Applications or another location. The first launch may require using Finder's Open command if macOS displays a security confirmation.
+Build the application:
 
-## Windows and Linux builds
+```bash
+pyinstaller --noconfirm --clean --windowed --name "DataSieve" datasieve.py
+```
 
-PyInstaller packages for the operating system on which it is run; it does not create native Windows and Linux builds from macOS. Run the same build command on a Windows machine for the `.exe`, and on a Linux machine for its executable. Install the dependencies in `requirements.txt` and PyInstaller first. Each operating system requires its own build.
+The application bundle is created in:
+
+```text
+dist/DataSieve.app
+```
+
+## Windows and Linux
+
+PyInstaller builds applications for the operating system on which it runs. Windows and Linux builds must therefore be created on their respective operating systems.
 
 ## Limitations
 
-The output preserves cell values and sheet names, but it rewrites the workbook; advanced formatting, macros, formulas, charts, and pivot tables are not preserved. `.xls` and `.ods` inputs are exported as `.xlsx`.
+- Cell values and worksheet names are preserved.
+- Advanced formatting, macros, formulas, charts and pivot tables are not preserved.
+- XLS and ODS files are exported as XLSX.
+
+---
+
+# Türkçe
+
+**CSV, Excel ve LibreOffice Calc dosyalarında arama yapmak ve eşleşen satırları ayıklamak için geliştirilmiş masaüstü uygulaması.**
+
+DataSieve, büyük tablolarda belirli kelimeleri veya ifadeleri bulmanızı ve eşleşen satırları ayrı bir dosyaya aktarmanızı sağlar. Orijinal dosyanız hiçbir zaman değiştirilmez veya silinmez.
+
+**Geliştirici: kaskej**
+
+## Özellikler
+
+- CSV, Excel (`.xlsx`, `.xls`) ve LibreOffice Calc (`.ods`) dosyalarını destekler.
+- Bir veya birden fazla kelime ya da ifade ile arama yapar.
+- **OR araması:** En az bir arama kelimesini içeren satırları seçer.
+- **AND araması:** Bütün arama kelimelerini içeren satırları seçer.
+- Varsayılan olarak büyük/küçük harfe duyarsız arama yapar.
+- İsteğe bağlı olarak büyük/küçük harfe duyarlı arama yapılabilir.
+- Tüm sütunlarda veya belirtilen sütunlarda arama yapılabilir.
+- Dışa aktarmadan önce eşleşen ve eşleşmeyen satırların sayısını gösterir.
+- Eşleşen satırları yeni bir dosyaya aktarır.
+- Orijinal kaynak dosyayı değiştirmez veya üzerine yazmaz.
+
+## Desteklenen dosya formatları
+
+| Girdi formatı | Çıktı formatı |
+|---|---|
+| CSV | CSV |
+| XLSX | XLSX |
+| XLS | XLSX |
+| ODS | XLSX |
+
+Excel çalışma kitaplarında her sayfa ayrı ayrı taranır. Eşleşen satırlar ilgili çıktı sayfalarına aktarılır.
+
+## macOS kurulumu ve çalıştırma
+
+### Gereksinimler
+
+- Python 3.12
+- Tkinter
+- `requirements.txt` dosyasında belirtilen paketler
+
+### Uygulamayı çalıştırma
+
+Depoyu indirin veya klonlayın. Terminal üzerinden proje klasörüne gidin ve aşağıdaki komutları çalıştırın:
+
+```bash
+chmod +x Run_DataSieve.command
+./Run_DataSieve.command
+```
+
+Başlatıcı gerekli sanal ortamı oluşturur, paketleri yükler ve DataSieve uygulamasını başlatır.
+
+### Kullanım
+
+1. DataSieve uygulamasını açın.
+2. Bir CSV, Excel veya ODS dosyası seçin.
+3. Aramak istediğiniz kelimeleri girin.
+4. OR veya AND eşleştirme yöntemini seçin.
+5. Tüm sütunlarda veya belirli sütunlarda arama yapmayı belirleyin.
+6. Eşleşen satırları önizleyin.
+7. Eşleşen satırları yeni bir dosyaya aktarın.
+
+## Orijinal dosyanın korunması
+
+**Orijinal kaynak dosyanız hiçbir zaman değiştirilmez, üzerine yazılmaz veya silinmez.**
+
+DataSieve, eşleşen satırları içeren ayrı bir çıktı dosyası oluşturur. Mevcut dosyaların üzerine yazılmaz.
+
+## macOS için bağımsız uygulama oluşturma
+
+Önce PyInstaller paketini yükleyin:
+
+```bash
+python -m pip install pyinstaller
+```
+
+Uygulamayı oluşturun:
+
+```bash
+pyinstaller --noconfirm --clean --windowed --name "DataSieve" datasieve.py
+```
+
+Uygulama şu klasörde oluşturulur:
+
+```text
+dist/DataSieve.app
+```
+
+## Windows ve Linux
+
+PyInstaller, uygulamayı çalıştırıldığı işletim sistemi için oluşturur. Bu nedenle Windows ve Linux sürümleri kendi işletim sistemlerinde oluşturulmalıdır.
+
+## Sınırlamalar
+
+- Hücre değerleri ve çalışma sayfası adları korunur.
+- Gelişmiş biçimlendirme, makrolar, formüller, grafikler ve pivot tablolar korunmaz.
+- XLS ve ODS dosyaları XLSX formatında dışa aktarılır.
+
+---
+
+**DataSieve — by kaskej**
