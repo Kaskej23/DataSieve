@@ -1,0 +1,58 @@
+name: Build Windows installer
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build DataSieve for Windows 10 and 11 (64-bit)
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Build standalone application
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name DataSieve --collect-all pandas --collect-all openpyxl --collect-all odf --collect-all xlrd --hidden-import=xlrd --hidden-import=openpyxl --hidden-import=odf datasieve.py
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            throw "Inno Setup compiler was not found"
+          }
+          New-Item -ItemType Directory -Force -Path installer | Out-Null
+          & $iscc windows-installer.iss
+          if ($LASTEXITCODE -ne 0) {
+            throw "Inno Setup failed"
+          }
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DataSieve-Windows-Installer
+          path: installer/DataSieve_Setup.exe
+          if-no-files-found: error
+          retention-days: 30
