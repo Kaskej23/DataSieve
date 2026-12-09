@@ -1,0 +1,12 @@
+.venv/
+.venv_old/
+__pycache__/
+*.py[cod]
+.DS_Store
+build/
+dist/
+*.spec
+*.csv
+*.xlsx
+*.xls
+*.ods
