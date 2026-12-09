@@ -1,0 +1,59 @@
+name: Build macOS installers
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build macOS installer (${{ matrix.architecture }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - architecture: Apple-Silicon
+            runner: macos-26
+          - architecture: Intel
+            runner: macos-26-intel
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+
+      - name: Build standalone macOS application
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name DataSieve --collect-all pandas --collect-all openpyxl --collect-all odf --collect-all xlrd --hidden-import=xlrd --hidden-import=openpyxl --hidden-import=odf datasieve.py
+          test -d "dist/DataSieve.app"
+
+      - name: Package DMG
+        run: |
+          mkdir -p dmg-staging release
+          ditto "dist/DataSieve.app" "dmg-staging/DataSieve.app"
+          ln -s /Applications "dmg-staging/Applications"
+          hdiutil create -volname "DataSieve" -srcfolder "dmg-staging" -ov -format UDZO "release/DataSieve-${{ matrix.architecture }}.dmg"
+          test -f "release/DataSieve-${{ matrix.architecture }}.dmg"
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: DataSieve-macOS-${{ matrix.architecture }}
+          path: release/DataSieve-${{ matrix.architecture }}.dmg
+          if-no-files-found: error
+          retention-days: 30
